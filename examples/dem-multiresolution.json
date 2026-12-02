@@ -69,7 +69,6 @@
         },
         "proj:code": "EPSG:4326",
         "spatial:dimensions": ["latitude", "longitude"],
-        "spatial:transform": [0.000277778, 0.0, -180.0, 0.0, -0.000277778, 90.0],
         "spatial:bbox": [-180.0, -90.0, 180.0, 90.0]
     }
 }
