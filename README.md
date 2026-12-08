@@ -348,19 +348,27 @@ For geospatial data, combine with `proj:*` attributes from the [`proj` conventio
     ],
     "multiscales": {
       "layout": [
-        {"asset": "0", "transform": {"scale": [1.0, 1.0], "translation": [0.0, 0.0]}},
-        {"asset": "1", "derived_from": "0", "transform": {"scale": [2.0, 2.0], "translation": [0.0, 0.0]}}
+        {
+          "asset": "0",
+          "transform": {"scale": [1.0, 1.0], "translation": [0.0, 0.0]},
+          "spatial:transform": [10.0, 0.0, 500000.0, 0.0, -10.0, 5000000.0]
+        },
+        {
+          "asset": "1",
+          "derived_from": "0",
+          "transform": {"scale": [2.0, 2.0], "translation": [0.0, 0.0]},
+          "spatial:transform": [20.0, 0.0, 500000.0, 0.0, -20.0, 5000000.0]
+        }
       ]
     },
     "proj:code": "EPSG:32633",
     "spatial:dimensions": ["Y", "X"],
-    "spatial:transform": [10.0, 0.0, 500000.0, 0.0, -10.0, 5000000.0],
     "spatial:bbox": [500000.0, 4900000.0, 600000.0, 5000000.0]
   }
 }
 ```
 
-At each resolution level, the `spatial:*` metadata can be overridden with level-specific values as needed (e.g., `spatial:transform` and `spatial:shape` for each resolution level).
+The `spatial` convention requires `spatial:transform` on each layout item, and it does not permit `spatial:transform` or `spatial:shape` in the root attributes of a group that has a `multiscales` layout.
 
 ### Bioimaging Data
 
