@@ -1,13 +1,14 @@
 {
   "type": "module",
   "name": "zarr-convention-metadata-template",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "packageManager": "pnpm@11.5.3",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node test.js",
+    "test": "node test.js && pnpm run check-examples",
+    "check-examples": "node check-examples.js examples --schemaMap https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v1.0/schema.json=./schema.json",
     "prepare": "husky"
   },
   "devDependencies": {
