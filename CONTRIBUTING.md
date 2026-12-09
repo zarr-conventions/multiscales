@@ -57,12 +57,12 @@ section of the README for the pre-stability policy.
 ## Releasing a version
 
 A version is expressed by the git tag referenced in the convention's `schema_url`
-and `spec_url` (for example, `v0.1`); there is no separate `version` attribute.
+and `spec_url` (for example, `v1.0`); there is no separate `version` attribute.
 To cut a release:
 
 1. Ensure `schema.json` `$id` and the example URLs reference the tag you are about
-   to create (e.g. `refs/tags/v0.1/schema.json` and `blob/v0.1/README.md`).
+   to create (e.g. `refs/tags/v1.0/schema.json` and `blob/v1.0/README.md`).
 2. Confirm `pnpm test` passes.
-3. Tag and push: `git tag v0.1 && git push origin v0.1`.
+3. Tag and push: `git tag v1.0 && git push origin v1.0`.
 
-`v0.x` releases are pre-stable; breaking changes are expected until `v1`.
+`v0.x` releases were pre-stable. `v1.0` is the first stable release.
