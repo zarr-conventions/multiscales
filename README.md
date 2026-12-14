@@ -41,6 +41,26 @@ This generic specification captures the **transformation induced by resampling**
 
 The `multiscales` key is defined at the group level and applies to the hierarchical structure within that group. There is no inheritance of `multiscales` metadata from parent groups to child groups. Each multiscale group defines its own pyramid structure independently.
 
+## Convention Registration
+
+The convention must be registered in `zarr_conventions`:
+
+```json
+{
+  "zarr_conventions": [
+    {
+      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json",
+      "spec_url": "https://github.com/zarr-conventions/multiscales/blob/v0.1/README.md",
+      "uuid": "d35379db-88df-4056-af3a-620245f8e347",
+      "name": "multiscales",
+      "description": "Multiscale layout of zarr datasets"
+    }
+  ]
+}
+```
+
+The `uuid` and the `schema_url` are required in the Convention Metadata Object. The `uuid` identifies the convention and is the same for all versions. The `schema_url` identifies the version. The other fields are optional. A reader recognizes the convention by the `uuid` and gets the version from the `schema_url`.
+
 ## Configuration
 
 The configuration in the Zarr convention metadata can be used in these parts of the Zarr hierarchy:
