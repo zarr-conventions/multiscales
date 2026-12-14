@@ -7,7 +7,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node test.js",
+    "test": "node test.js && pnpm run check-examples",
+    "check-examples": "node check-examples.js examples --schemaMap https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json=./schema.json",
     "prepare": "husky"
   },
   "devDependencies": {
