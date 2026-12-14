@@ -83,12 +83,12 @@
             "translation": [0.0, 0.0]
           },
           "spatial:transform": [720.0, 0.0, 500000.0, 0.0, -720.0, 5000000.0],
-          "spatial:shape": [153, 153]
+          "spatial:shape": [152, 152]
         }
       ]
     },
     "proj:code": "EPSG:32633",
     "spatial:dimensions": ["Y", "X"],
-    "spatial:bbox": [500000.0, 4900000.0, 600000.0, 5000000.0]
+    "spatial:bbox": [500000.0, 4890200.0, 609800.0, 5000000.0]
   }
 }

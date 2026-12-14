@@ -236,11 +236,11 @@ Other conventions MAY define their own transformation parameters. Relative trans
 
 When `scale` and `translation` are used within the `transform` object:
 
-- **Scale** represents the multiplicative factor applied to coordinates when transforming from the source level to the current level:
-  - Scale > 1.0: Coordinates expand (e.g., scale of 2.0 means coordinate [10, 20] in source becomes [20, 40] in current level)
-  - Scale = 1.0: No scaling (same coordinate space)
-  - Scale < 1.0: Coordinates contract (e.g., scale of 0.5 means coordinate [10, 20] in source becomes [5, 10] in current level)
-- **Translation** represents the coordinate offset applied in the current level's coordinate space
+- **Scale** is the ratio of the cell size of the current level to the cell size of the source level (the level named in `derived_from`). It is the multiplicative factor applied to array positions when transforming from the current level to the source level:
+  - Scale > 1.0: The current level has a lower resolution (e.g., scale of 2.0 means position [10, 20] in the current level corresponds to position [20, 40] in the source level)
+  - Scale = 1.0: No scaling (same resolution)
+  - Scale < 1.0: The current level has a higher resolution (e.g., scale of 0.5 means position [10, 20] in the current level corresponds to position [5, 10] in the source level)
+- **Translation** is the offset added after the scaling, in the array positions of the source level. Its value depends on the point of a cell that a position refers to. For a 2× average, it is `[0.5, 0.5]` when positions refer to cell centers (see [array-based-pyramid.json](examples/array-based-pyramid.json)) and `[0.0, 0.0]` when positions refer to cell corners, as with the `"pixel"` registration of the `spatial` convention (see [geospatial-pyramid.json](examples/geospatial-pyramid.json))
 
 These transformations allow clients to map coordinates between levels and determine spatial extents without needing to understand the specific resampling algorithm.
 
@@ -370,6 +370,8 @@ For geospatial data, combine with `proj:*` attributes from the [`proj` conventio
 
 The `spatial` convention requires `spatial:transform` on each layout item, and it does not permit `spatial:transform` or `spatial:shape` in the root attributes of a group that has a `multiscales` layout.
 
+The `proj` and `spatial` properties of a group apply only to the arrays that are direct children of that group. When the layout assets are groups, as in this example, each of these groups declares `proj` and `spatial` again for its own arrays.
+
 ### Bioimaging Data
 
 For bioimaging, spatial metadata can be integrated directly at each level following OME-NGFF conventions while using this specification for the pyramid structure.
@@ -380,7 +382,7 @@ This convention is identified by its permanent UUID (`d35379db-88df-4056-af3a-62
 
 The convention is versioned in this repository and tagged according to its maturity in the [Zarr Conventions Framework](https://github.com/zarr-conventions/.github/blob/main/profile/README.md), following the proposed GeoZarr versioning policy ([geozarr-spec#139](https://github.com/zarr-developers/geozarr-spec/pull/139)). The current `v0.x` releases are pre-stable: **breaking changes should be expected until the first stable release, `v1`.** We anticipate releasing `v1` before the end of 2026.
 
-A specific version is expressed by the tag in this convention's `schema_url` and `spec_url` (for example, `v0.1`); the convention does not define a separate `version` attribute. Whether versions after `v1` follow Semantic Versioning, integer versions, or another scheme is deferred (see [geozarr-spec#102](https://github.com/zarr-developers/geozarr-spec/issues/102) and [zarr-conventions-spec#29](https://github.com/zarr-conventions/zarr-conventions-spec/issues/29)) and is not prescribed here.
+A specific version is expressed by the tag in this convention's `schema_url` and `spec_url` (for example, `v0.1`); the convention does not define a separate `version` attribute. From `v1.0`, the versions follow [Semantic Versioning](https://semver.org/): data that is valid for `v1.0` stays valid, with the same meaning, for each later `v1.x` version. A change that does not keep this needs a new major version.
 
 There is no stable alternative for describing multiscale (resolution-level) pyramids in Zarr, so we encourage you to try this convention now; early adoption and implementation feedback are what move it toward a stable `v1`.
 
