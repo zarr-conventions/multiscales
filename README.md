@@ -98,7 +98,7 @@ Each object in the layout array represents a single resolution level with the fo
 | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | **asset**             | `string`   | Path to the Zarr group or array for this resolution level. Can be a simple name (e.g., `"0"`) for a child group, or a path with `/` separator for nested groups or arrays (e.g., `"0/data"` for an array within a group) | &#10003; Yes                              |
 | **derived_from**      | `string`   | Path to the source Zarr group or array used to generate this level. Uses the same path syntax as `asset` with `/` separator for nested resources | No                                        |
-| **transform**         | `object`   | Transformation parameters describing the coordinate transformation for this level. See [Transform Object](#transform-object) for details | &#10003; Yes (if `derived_from ` is present) |
+| **transform**         | `object`   | Transformation parameters describing the coordinate transformation for this level. See [Transform Object](#transform-object) for details | &#10003; Yes (if `derived_from` is present) |
 | **resampling_method** | `string`   | Resampling method for this specific level                                                                                             | No                                        |
 
 Additional properties are allowed. Names without a namespace prefix are reserved (see [Versioning and Compatibility](#versioning-and-compatibility)).
@@ -328,7 +328,7 @@ See the [examples](examples/) directory for complete Zarr convention metadata ex
 - [array-based-pyramid.json](examples/array-based-pyramid.json) - Array-based layout demonstrating direct array references using paths with `/` separator (e.g., `"0/data"`)
 - [sentinel-2-multiresolution.json](examples/sentinel-2-multiresolution.json) - Sentinel-2 multi-resolution layout with bands at different resolutions (10m, 20m, and 60m)
 - [dem-multiresolution.json](examples/dem-multiresolution.json) - Digital Elevation Model with multiple resolution levels including 30m, downsampled levels (90m, 270m), and upsampled level (10m super-resolution)
-- [geospatial-pyramid.json](examples/geospatial-pyramid.json) - Geospatial pyramid composed with geo:proj convention for coordinate reference system
+- [geospatial-pyramid.json](examples/geospatial-pyramid.json) - Geospatial pyramid composed with the `spatial` and `proj` conventions
 
 ## Composition with Domain-Specific Metadata
 
@@ -432,7 +432,7 @@ The `transform` object explicitly captures the **relative** coordinate transform
 
 ## References
 
-- [OME-NGFF Multiscale Specification](https://ngff.openmicroscopy.org/latest/#multiscale-md)
+- [OME-NGFF Multiscale Specification](https://ngff.openmicroscopy.org/latest/#multiscales-metadata)
 - [Zarr Specifications Discussion on Multiscales](https://github.com/zarr-developers/zarr-specs/issues/50)
 - [GeoZarr Specification](https://github.com/zarr-developers/geozarr-spec)
 
