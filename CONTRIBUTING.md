@@ -66,3 +66,15 @@ To cut a release:
 3. Tag and push: `git tag v0.1 && git push origin v0.1`.
 
 `v0.x` releases are pre-stable; breaking changes are expected until `v1`.
+
+## Publishing to GitHub Pages
+
+The `pages` workflow publishes each release tag `v1.0` and later at
+`https://zarr-conventions.github.io/multiscales/<tag>/` (the readme as HTML),
+`<tag>/README.md`, `<tag>/schema.json` and `<tag>/examples/`. On every
+pull request and every push to `main`, it checks that every release tag is
+published and that each published version equals its tag. Do not move or
+delete a release tag and do not edit the `gh-pages` branch by hand.
+
+The workflow and its scripts are shared with the other conventions. They are
+in <https://github.com/zarr-conventions/github-workflows>.
