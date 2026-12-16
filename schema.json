@@ -109,14 +109,14 @@
           "properties": {
             "scale": {
               "type": "array",
-              "description": "Array of scale factors per axis describing the coordinate transformation from the source level (derived_from) to this level",
+              "description": "Array of scale factors per axis describing the coordinate transformation from this level to the source level (derived_from)",
               "items": {
                 "type": "number"
               }
             },
             "translation": {
               "type": "array",
-              "description": "Array of translation offsets per axis in the coordinate space",
+              "description": "Array of translation offsets per axis, added after the scaling, in the array positions of the source level (derived_from)",
               "items": {
                 "type": "number"
               }
