@@ -83,7 +83,7 @@
         },
         "resampling_method": {
           "type": "string",
-          "description": "Default resampling method used for downsampling"
+          "description": "Default resampling method used for resampling data"
         }
       },
       "required": ["layout"],
@@ -126,7 +126,7 @@
         },
         "resampling_method": {
           "type": "string",
-          "description": "Default resampling method used for resampling data"
+          "description": "Resampling method for this specific level"
         }
       },
       "required": ["asset"],
