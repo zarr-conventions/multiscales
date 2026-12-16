@@ -61,7 +61,8 @@ and `spec_url` (for example, `v1.0`); there is no separate `version` attribute.
 To cut a release:
 
 1. Ensure `schema.json` `$id` and the example URLs reference the tag you are about
-   to create (e.g. `refs/tags/v1.0/schema.json` and `blob/v1.0/README.md`).
+   to create (e.g. `https://zarr-conventions.github.io/multiscales/v1.0/schema.json` and
+   `https://zarr-conventions.github.io/multiscales/v1.0/`).
 2. Confirm `pnpm test` passes.
 3. Tag and push: `git tag v1.0 && git push origin v1.0`.
 

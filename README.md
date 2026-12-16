@@ -2,8 +2,8 @@
 
 - **UUID**: d35379db-88df-4056-af3a-620245f8e347
 - **Name**: multiscales
-- **Schema URL**: "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v1.0/schema.json"
-- **Spec URL**: "https://github.com/zarr-conventions/multiscales/blob/v1.0/README.md"
+- **Schema URL**: "https://zarr-conventions.github.io/multiscales/v1.0/schema.json"
+- **Spec URL**: "https://zarr-conventions.github.io/multiscales/v1.0/"
 - **Extension Maturity Classification**: Candidate
 - **Owner**: @emmanuelmathot, @maxrjones, @d-v-b
 
@@ -49,8 +49,8 @@ The convention must be registered in `zarr_conventions`:
 {
   "zarr_conventions": [
     {
-      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json",
-      "spec_url": "https://github.com/zarr-conventions/multiscales/blob/v0.1/README.md",
+      "schema_url": "https://zarr-conventions.github.io/multiscales/v1.0/schema.json",
+      "spec_url": "https://zarr-conventions.github.io/multiscales/v1.0/",
       "uuid": "d35379db-88df-4056-af3a-620245f8e347",
       "name": "multiscales",
       "description": "Multiscale layout of zarr datasets"
@@ -98,7 +98,7 @@ Each object in the layout array represents a single resolution level with the fo
 | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | **asset**             | `string`   | Path to the Zarr group or array for this resolution level. Can be a simple name (e.g., `"0"`) for a child group, or a path with `/` separator for nested groups or arrays (e.g., `"0/data"` for an array within a group) | &#10003; Yes                              |
 | **derived_from**      | `string`   | Path to the source Zarr group or array used to generate this level. Uses the same path syntax as `asset` with `/` separator for nested resources | No                                        |
-| **transform**         | `object`   | Transformation parameters describing the coordinate transformation for this level. See [Transform Object](#transform-object) for details | &#10003; Yes (if `derived_from ` is present) |
+| **transform**         | `object`   | Transformation parameters describing the coordinate transformation for this level. See [Transform Object](#transform-object) for details | &#10003; Yes (if `derived_from` is present) |
 | **resampling_method** | `string`   | Resampling method for this specific level                                                                                             | No                                        |
 
 Additional properties are allowed. Names without a namespace prefix are reserved (see [Versioning and Compatibility](#versioning-and-compatibility)).
@@ -195,7 +195,7 @@ multiscales/
 
 ### Transform Object
 
-The `transform` object provides a flexible mechanism to describe **relative** coordinate transformations between resolution levels. This object contains parameters that describe how to transform coordinates from a source level to the current level.
+The `transform` object provides a flexible mechanism to describe **relative** coordinate transformations between resolution levels. This object contains parameters that describe how to transform array positions from the current level to the source level (`derived_from`).
 
 #### Relative Transformations (inside `transform` object)
 
@@ -203,8 +203,8 @@ For general-purpose transformations, the `transform` object MAY contain:
 
 |                   | Type       | Description                                                                                                                           | Required |
 | ----------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| **scale**         | `number[]` | Array of scale factors per axis describing the coordinate transformation from the source level (`derived_from`) to this level        | No       |
-| **translation**   | `number[]` | Array of translation offsets per axis in the coordinate space                                                                         | No       |
+| **scale**         | `number[]` | Array of scale factors per axis describing the coordinate transformation from this level to the source level (`derived_from`)        | No       |
+| **translation**   | `number[]` | Array of translation offsets per axis, added after the scaling, in the array positions of the source level (`derived_from`)           | No       |
 
 **Example:**
 
@@ -260,7 +260,7 @@ When `scale` and `translation` are used within the `transform` object:
   - Scale > 1.0: The current level has a lower resolution (e.g., scale of 2.0 means position [10, 20] in the current level corresponds to position [20, 40] in the source level)
   - Scale = 1.0: No scaling (same resolution)
   - Scale < 1.0: The current level has a higher resolution (e.g., scale of 0.5 means position [10, 20] in the current level corresponds to position [5, 10] in the source level)
-- **Translation** is the offset added after the scaling, in the array positions of the source level. Its value depends on the point of a cell that a position refers to. For a 2× average, it is `[0.5, 0.5]` when positions refer to cell centers (see [array-based-pyramid.json](examples/array-based-pyramid.json)) and `[0.0, 0.0]` when positions refer to cell corners, as with the `"pixel"` registration of the `spatial` convention (see [geospatial-pyramid.json](examples/geospatial-pyramid.json))
+- **Translation** is the offset added after the scaling, in the array positions of the source level. Its value depends on the point of a cell that a position refers to. For a 2× average, it is `[0.5, 0.5]` when positions refer to cell centers (see [array-based-pyramid.json](examples/array-based-pyramid.json)) and `[0.0, 0.0]` when positions refer to cell corners, as with the `"pixel"` registration of the `spatial` convention (see [geospatial-pyramid.json](examples/geospatial-pyramid.json)).
 
 These transformations allow clients to map coordinates between levels and determine spatial extents without needing to understand the specific resampling algorithm.
 
@@ -328,7 +328,7 @@ See the [examples](examples/) directory for complete Zarr convention metadata ex
 - [array-based-pyramid.json](examples/array-based-pyramid.json) - Array-based layout demonstrating direct array references using paths with `/` separator (e.g., `"0/data"`)
 - [sentinel-2-multiresolution.json](examples/sentinel-2-multiresolution.json) - Sentinel-2 multi-resolution layout with bands at different resolutions (10m, 20m, and 60m)
 - [dem-multiresolution.json](examples/dem-multiresolution.json) - Digital Elevation Model with multiple resolution levels including 30m, downsampled levels (90m, 270m), and upsampled level (10m super-resolution)
-- [geospatial-pyramid.json](examples/geospatial-pyramid.json) - Geospatial pyramid composed with geo:proj convention for coordinate reference system
+- [geospatial-pyramid.json](examples/geospatial-pyramid.json) - Geospatial pyramid composed with the `spatial` and `proj` conventions
 
 ## Composition with Domain-Specific Metadata
 
@@ -345,22 +345,22 @@ For geospatial data, combine with `proj:*` attributes from the [`proj` conventio
   "attributes": {
     "zarr_conventions": [
       {
-        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v1.0/schema.json",
-        "spec_url": "https://github.com/zarr-conventions/multiscales/blob/v1.0/README.md",
+        "schema_url": "https://zarr-conventions.github.io/multiscales/v1.0/schema.json",
+        "spec_url": "https://zarr-conventions.github.io/multiscales/v1.0/",
         "uuid": "d35379db-88df-4056-af3a-620245f8e347",
         "name": "multiscales",
         "description": "Multiscale layout of zarr datasets"
       },
       {
-        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/proj/refs/tags/v1.0/schema.json",
-        "spec_url": "https://github.com/zarr-conventions/proj/blob/v1.0/README.md",
+        "schema_url": "https://zarr-conventions.github.io/proj/v1.0/schema.json",
+        "spec_url": "https://zarr-conventions.github.io/proj/v1.0/",
         "uuid": "f17cb550-5864-4468-aeb7-f3180cfb622f",
         "name": "proj",
         "description": "Coordinate reference system information for geospatial data"
       },
       {
-        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v1.0/schema.json",
-        "spec_url": "https://github.com/zarr-conventions/spatial/blob/v1.0/README.md",
+        "schema_url": "https://zarr-conventions.github.io/spatial/v1.0/schema.json",
+        "spec_url": "https://zarr-conventions.github.io/spatial/v1.0/",
         "uuid": "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
         "name": "spatial",
         "description": "Spatial coordinate information"
@@ -432,7 +432,7 @@ The `transform` object explicitly captures the **relative** coordinate transform
 
 ## References
 
-- [OME-NGFF Multiscale Specification](https://ngff.openmicroscopy.org/latest/#multiscale-md)
+- [OME-NGFF Multiscale Specification](https://ngff.openmicroscopy.org/latest/#multiscales-metadata)
 - [Zarr Specifications Discussion on Multiscales](https://github.com/zarr-developers/zarr-specs/issues/50)
 - [GeoZarr Specification](https://github.com/zarr-developers/geozarr-spec)
 
