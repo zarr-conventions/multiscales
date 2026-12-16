@@ -41,6 +41,26 @@ This generic specification captures the **transformation induced by resampling**
 
 The `multiscales` key is defined at the group level and applies to the hierarchical structure within that group. There is no inheritance of `multiscales` metadata from parent groups to child groups. Each multiscale group defines its own pyramid structure independently.
 
+## Convention Registration
+
+The convention must be registered in `zarr_conventions`:
+
+```json
+{
+  "zarr_conventions": [
+    {
+      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json",
+      "spec_url": "https://github.com/zarr-conventions/multiscales/blob/v0.1/README.md",
+      "uuid": "d35379db-88df-4056-af3a-620245f8e347",
+      "name": "multiscales",
+      "description": "Multiscale layout of zarr datasets"
+    }
+  ]
+}
+```
+
+The [Zarr Conventions Specification](https://github.com/zarr-conventions/zarr-conventions-spec) defines the Convention Metadata Object and how a reader identifies the convention.
+
 ## Configuration
 
 The configuration in the Zarr convention metadata can be used in these parts of the Zarr hierarchy:
@@ -55,7 +75,7 @@ The configuration in the Zarr convention metadata can be used in these parts of 
 
 ### Field Details
 
-Additional properties are allowed.
+Additional properties are allowed. Names without a namespace prefix are reserved (see [Versioning and Compatibility](#versioning-and-compatibility)).
 
 #### layout
 
@@ -81,7 +101,7 @@ Each object in the layout array represents a single resolution level with the fo
 | **transform**         | `object`   | Transformation parameters describing the coordinate transformation for this level. See [Transform Object](#transform-object) for details | &#10003; Yes (if `derived_from ` is present) |
 | **resampling_method** | `string`   | Resampling method for this specific level                                                                                             | No                                        |
 
-Additional properties are allowed.
+Additional properties are allowed. Names without a namespace prefix are reserved (see [Versioning and Compatibility](#versioning-and-compatibility)).
 
 ### Asset Path Syntax
 
@@ -378,18 +398,25 @@ For bioimaging, spatial metadata can be integrated directly at each level follow
 
 ## Versioning and Compatibility
 
-This convention is identified by its permanent UUID (`d35379db-88df-4056-af3a-620245f8e347`). The UUID MUST NOT change across versions; a different UUID denotes a different convention, not a new version.
+This convention is identified by its permanent UUID (`d35379db-88df-4056-af3a-620245f8e347`). The UUID MUST NOT change across versions.
 
-The convention is versioned in this repository and tagged according to its maturity in the [Zarr Conventions Framework](https://github.com/zarr-conventions/.github/blob/main/profile/README.md), following the proposed GeoZarr versioning policy ([geozarr-spec#139](https://github.com/zarr-developers/geozarr-spec/pull/139)). The `v0.x` releases were pre-stable. `v1.0` is the first stable release.
+From `v1.0`, the convention follows the compatibility rules of [Semantic Versioning](https://semver.org/), using only a major and a minor number. The `v0.x` versions were pre-stable. The version is the tag in the `schema_url` (for example, `v1.0`), which is required. The `spec_url` is optional; when it is present, its tag MUST agree with the tag in the `schema_url`. The convention does not define a separate `version` attribute. This means:
 
-A specific version is expressed by the tag in this convention's `schema_url` and `spec_url` (for example, `v1.0`); the convention does not define a separate `version` attribute. From `v1.0`, the versions follow [Semantic Versioning](https://semver.org/): data that is valid for `v1.0` stays valid, with the same meaning, for each later `v1.x` version. A change that does not keep this needs a new major version.
+- A minor version (for example, `v1.0` to `v1.1`) only adds optional properties, or permitted values for existing properties. Data that is valid for `v1.0` stays valid, with the same meaning, for each later `v1.x` version.
+- In the `multiscales` object, its layout objects and their `transform` objects, names without a namespace prefix are reserved for this convention. Writers MUST NOT use a name without a prefix that this convention does not define, so that a later minor version can define it. Names with the prefix of another convention (for example, `spatial:transform`) are permitted.
+- Forward compatibility is not guaranteed: data that declares `v1.1` does not validate against the `v1.0` schema, and a reader written for `v1.0` may not understand a property or value that `v1.1` adds.
+- A change that makes valid data invalid, or that changes its meaning, needs a new major version.
+- A tag is never moved. There is no patch number, so a correction to the text that changes no requirement is published as a new minor version.
+
+The schema of each `v1.x` version accepts the `schema_url` and `spec_url` of that version and of each earlier `v1.x` version. It does not accept the URLs of a later version, of `v0.x`, or of another major version.
 
 ### Compatibility Guarantees
 
 Per the Zarr Conventions Framework, this convention is safely ignorable: it changes only how data is *interpreted*, never how it is encoded or stored.
 
-- An implementation that does not recognize this convention (by UUID or schema URL), or that encounters a newer version of it, MUST still be able to read the underlying Zarr arrays correctly.
+- An implementation that does not recognize this convention (by its UUID), or that encounters a newer version of it, MUST still be able to read the underlying Zarr arrays correctly.
 - Implementations SHOULD gracefully handle unknown optional fields rather than failing, so that additive changes do not break existing readers.
+- A reader that finds a value that it does not recognize for a property of this convention SHOULD treat that property as unreadable and report it, rather than guess its meaning.
 
 ## Implementation Notes
 
