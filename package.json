@@ -9,10 +9,19 @@
   "scripts": {
     "test": "node test.js && pnpm run check-examples",
     "check-examples": "node check-examples.js examples --schemaMap https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json=./schema.json",
+    "lint": "eslint .",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
     "prepare": "husky"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@eslint/json": "^0.14.0",
+    "@eslint/markdown": "^7.5.1",
     "ajv": "^8.12.0",
-    "husky": "^9.1.7"
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "husky": "^9.1.7",
+    "prettier": "3.7.4"
   }
 }

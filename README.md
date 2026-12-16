@@ -7,18 +7,17 @@
 - **Extension Maturity Classification**: Pilot
 - **Owner**: @emmanuelmathot, @maxrjones, @d-v-b
 
-
 ## Description
 
 This specification defines a JSON object that encodes multiscale pyramid information for data stored in Zarr groups under the `multiscales` key in the attributes of Zarr groups. This is a domain-agnostic specification that describes the hierarchical layout of Zarr groups representing different resolution levels and the transformations between them.
 
 - Examples:
-    - [Simple Power-of-2 Pyramid](examples/power-of-2-pyramid.json)
-    - [Custom Pyramid Levels](examples/custom-pyramid-levels.json)
-    - [Array-based Pyramid](examples/array-based-pyramid.json)
-    - [Sentinel-2 Multi-resolution](examples/sentinel-2-multiresolution.json)
-    - [DEM Multi-resolution with Upsampling](examples/dem-multiresolution.json)
-    - [Geospatial Pyramid with spatial and proj](examples/geospatial-pyramid.json)
+  - [Simple Power-of-2 Pyramid](examples/power-of-2-pyramid.json)
+  - [Custom Pyramid Levels](examples/custom-pyramid-levels.json)
+  - [Array-based Pyramid](examples/array-based-pyramid.json)
+  - [Sentinel-2 Multi-resolution](examples/sentinel-2-multiresolution.json)
+  - [DEM Multi-resolution with Upsampling](examples/dem-multiresolution.json)
+  - [Geospatial Pyramid with spatial and proj](examples/geospatial-pyramid.json)
 
 ## Motivation
 
@@ -81,8 +80,8 @@ Additional properties are allowed. Names without a namespace prefix are reserved
 
 Array of objects representing the pyramid layout and transformation relationships
 
-* **Type**: `object[]`
-* **Required**: &#10003; Yes
+- **Type**: `object[]`
+- **Required**: &#10003; Yes
 
 This field SHALL describe the pyramid hierarchy with an array of objects representing each resolution level. See the [Layout Object](#layout-object) section below for details.
 
@@ -94,12 +93,12 @@ The `transform` object on each level describes the coordinate transformation bet
 
 Each object in the layout array represents a single resolution level with the following properties:
 
-|                       | Type       | Description                                                                                                                           | Required                                  |
-| --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| **asset**             | `string`   | Path to the Zarr group or array for this resolution level. Can be a simple name (e.g., `"0"`) for a child group, or a path with `/` separator for nested groups or arrays (e.g., `"0/data"` for an array within a group) | &#10003; Yes                              |
-| **derived_from**      | `string`   | Path to the source Zarr group or array used to generate this level. Uses the same path syntax as `asset` with `/` separator for nested resources | No                                        |
-| **transform**         | `object`   | Transformation parameters describing the coordinate transformation for this level. See [Transform Object](#transform-object) for details | &#10003; Yes (if `derived_from` is present) |
-| **resampling_method** | `string`   | Resampling method for this specific level                                                                                             | No                                        |
+|                       | Type     | Description                                                                                                                                                                                                              | Required                                    |
+| --------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| **asset**             | `string` | Path to the Zarr group or array for this resolution level. Can be a simple name (e.g., `"0"`) for a child group, or a path with `/` separator for nested groups or arrays (e.g., `"0/data"` for an array within a group) | &#10003; Yes                                |
+| **derived_from**      | `string` | Path to the source Zarr group or array used to generate this level. Uses the same path syntax as `asset` with `/` separator for nested resources                                                                         | No                                          |
+| **transform**         | `object` | Transformation parameters describing the coordinate transformation for this level. See [Transform Object](#transform-object) for details                                                                                 | &#10003; Yes (if `derived_from` is present) |
+| **resampling_method** | `string` | Resampling method for this specific level                                                                                                                                                                                | No                                          |
 
 Additional properties are allowed. Names without a namespace prefix are reserved (see [Versioning and Compatibility](#versioning-and-compatibility)).
 
@@ -116,16 +115,19 @@ The `asset` and `derived_from` fields use Zarr path nomenclature to reference gr
 #### Common Patterns
 
 **Group-based layout** (most common):
+
 ```json
 {
   "layout": [
-    {"asset": "0", "transform": {"scale": [1.0, 1.0]}},
-    {"asset": "1", "derived_from": "0", "transform": {"scale": [2.0, 2.0]}}
+    { "asset": "0", "transform": { "scale": [1.0, 1.0] } },
+    { "asset": "1", "derived_from": "0", "transform": { "scale": [2.0, 2.0] } }
   ]
 }
 ```
+
 Structure:
-```
+
+```text
 multiscales/
 ├── 0/           # Referenced by asset: "0"
 │   └── data
@@ -134,33 +136,44 @@ multiscales/
 ```
 
 **Direct array layout** (COG-style):
+
 ```json
 {
   "layout": [
-    {"asset": "0", "transform": {"scale": [1.0, 1.0]}},
-    {"asset": "1", "derived_from": "0", "transform": {"scale": [2.0, 2.0]}}
+    { "asset": "0", "transform": { "scale": [1.0, 1.0] } },
+    { "asset": "1", "derived_from": "0", "transform": { "scale": [2.0, 2.0] } }
   ]
 }
 ```
+
 Structure:
-```
+
+```text
 multiscales/
 ├── 0            # Zarr Array referenced by asset: "0"
 └── 1            # Zarr Array referenced by asset: "1"
 ```
+
 This pattern is a natural translation of COG (Cloud Optimized GeoTIFF) overviews to Zarr, where each level is stored as a separate array.
 
 **Nested array layout**:
+
 ```json
 {
   "layout": [
-    {"asset": "0/data", "transform": {"scale": [1.0, 1.0]}},
-    {"asset": "1/data", "derived_from": "0/data", "transform": {"scale": [2.0, 2.0]}}
+    { "asset": "0/data", "transform": { "scale": [1.0, 1.0] } },
+    {
+      "asset": "1/data",
+      "derived_from": "0/data",
+      "transform": { "scale": [2.0, 2.0] }
+    }
   ]
 }
 ```
+
 Structure:
-```
+
+```text
 multiscales/
 ├── 0/
 │   └── data     # Referenced by asset: "0/data"
@@ -169,16 +182,23 @@ multiscales/
 ```
 
 **Nested group layout**:
+
 ```json
 {
   "layout": [
-    {"asset": "resolutions/full", "transform": {"scale": [1.0, 1.0]}},
-    {"asset": "resolutions/half", "derived_from": "resolutions/full", "transform": {"scale": [2.0, 2.0]}}
+    { "asset": "resolutions/full", "transform": { "scale": [1.0, 1.0] } },
+    {
+      "asset": "resolutions/half",
+      "derived_from": "resolutions/full",
+      "transform": { "scale": [2.0, 2.0] }
+    }
   ]
 }
 ```
+
 Structure:
-```
+
+```text
 multiscales/
 └── resolutions/
     ├── full/    # Referenced by asset: "resolutions/full"
@@ -201,10 +221,10 @@ The `transform` object provides a flexible mechanism to describe **relative** co
 
 For general-purpose transformations, the `transform` object MAY contain:
 
-|                   | Type       | Description                                                                                                                           | Required |
-| ----------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| **scale**         | `number[]` | Array of scale factors per axis describing the coordinate transformation from this level to the source level (`derived_from`)        | No       |
-| **translation**   | `number[]` | Array of translation offsets per axis, added after the scaling, in the array positions of the source level (`derived_from`)           | No       |
+|                 | Type       | Description                                                                                                                   | Required |
+| --------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- | -------- |
+| **scale**       | `number[]` | Array of scale factors per axis describing the coordinate transformation from this level to the source level (`derived_from`) | No       |
+| **translation** | `number[]` | Array of translation offsets per axis, added after the scaling, in the array positions of the source level (`derived_from`)   | No       |
 
 **Example:**
 
@@ -227,10 +247,10 @@ Absolute positioning information, such as geospatial coordinates, should be plac
 
 When combined with the `spatial` convention, layout entries MAY include:
 
-|                       | Type       | Description                                                                               | Required |
-| --------------------- | ---------- | ----------------------------------------------------------------------------------------- | -------- |
-| **spatial:transform** | `number[]` | Affine transformation matrix (6 parameters) describing absolute position                  | No       |
-| **spatial:shape**     | `number[]` | Shape of the raster in pixels [height, width]                                             | No       |
+|                       | Type       | Description                                                              | Required |
+| --------------------- | ---------- | ------------------------------------------------------------------------ | -------- |
+| **spatial:transform** | `number[]` | Affine transformation matrix (6 parameters) describing absolute position | No       |
+| **spatial:shape**     | `number[]` | Shape of the raster in pixels [height, width]                            | No       |
 
 **Example:**
 
@@ -268,8 +288,8 @@ These transformations allow clients to map coordinates between levels and determ
 
 Resampling method used for resampling operations (downsampling or upsampling)
 
-* **Type**: `string`
-* **Required**: No
+- **Type**: `string`
+- **Required**: No
 
 The resampling method can be any string value describing the algorithm used for resampling. Common methods for downsampling include `"nearest"`, `"average"`, `"bilinear"`, `"cubic"`, `"cubic_spline"`, `"lanczos"`, `"mode"`, `"max"`, `"min"`, `"med"`, `"sum"`, `"q1"`, `"q3"`, `"rms"`, `"gauss"`. For upsampling, methods like `"nearest"`, `"bilinear"`, `"cubic"`, `"lanczos"` are commonly used. Any method can be specified to support emerging resampling techniques.
 
@@ -282,7 +302,7 @@ Multiscale datasets SHOULD follow a specific hierarchical structure:
 1. **Multiscale Group**: Contains `multiscales` metadata
 2. **Resolution Level Groups**: Child groups containing data at different resolutions
 
-```
+```text
 multiscales/                 # Group with `multiscales` metadata
 ├── 0/                       # First resolution level (highest resolution)
 │   ├── data                 # Data variable
@@ -370,13 +390,13 @@ For geospatial data, combine with `proj:*` attributes from the [`proj` conventio
       "layout": [
         {
           "asset": "0",
-          "transform": {"scale": [1.0, 1.0], "translation": [0.0, 0.0]},
+          "transform": { "scale": [1.0, 1.0], "translation": [0.0, 0.0] },
           "spatial:transform": [10.0, 0.0, 500000.0, 0.0, -10.0, 5000000.0]
         },
         {
           "asset": "1",
           "derived_from": "0",
-          "transform": {"scale": [2.0, 2.0], "translation": [0.0, 0.0]},
+          "transform": { "scale": [2.0, 2.0], "translation": [0.0, 0.0] },
           "spatial:transform": [20.0, 0.0, 500000.0, 0.0, -20.0, 5000000.0]
         }
       ]
@@ -412,7 +432,7 @@ The schema of each `v1.x` version accepts the `schema_url` and `spec_url` of tha
 
 ### Compatibility Guarantees
 
-Per the Zarr Conventions Framework, this convention is safely ignorable: it changes only how data is *interpreted*, never how it is encoded or stored.
+Per the Zarr Conventions Framework, this convention is safely ignorable: it changes only how data is _interpreted_, never how it is encoded or stored.
 
 - An implementation that does not recognize this convention (by its UUID), or that encounters a newer version of it, MUST still be able to read the underlying Zarr arrays correctly.
 - Implementations SHOULD gracefully handle unknown optional fields rather than failing, so that additive changes do not break existing readers.
