@@ -16,19 +16,19 @@
  * A remote schema that is not available (tag not released yet, no network)
  * gives a warning and not a failure.
  */
-import Ajv from 'ajv';
-import { readdir, readFile, stat } from 'fs/promises';
-import { join, extname } from 'path';
+import Ajv from "ajv";
+import { readdir, readFile, stat } from "fs/promises";
+import { join, extname } from "path";
 
 const paths = [];
 const schemaMap = new Map();
 const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--schemaMap') {
-    const entry = args[++i] ?? '';
-    const separator = entry.lastIndexOf('=');
+  if (args[i] === "--schemaMap") {
+    const entry = args[++i] ?? "";
+    const separator = entry.lastIndexOf("=");
     if (separator < 1) {
-      console.error('--schemaMap needs a value <url>=<target>');
+      console.error("--schemaMap needs a value <url>=<target>");
       process.exit(1);
     }
     schemaMap.set(entry.slice(0, separator), entry.slice(separator + 1));
@@ -38,7 +38,7 @@ for (let i = 0; i < args.length; i++) {
 }
 if (paths.length === 0) {
   console.error(
-    'Usage: node check-examples.js <file or directory>... [--schemaMap <url>=<target>]...'
+    "Usage: node check-examples.js <file or directory>... [--schemaMap <url>=<target>]..."
   );
   process.exit(1);
 }
@@ -71,7 +71,7 @@ async function getValidator(url) {
         validator = null;
       }
     } else {
-      const schema = JSON.parse(await readFile(target, 'utf8'));
+      const schema = JSON.parse(await readFile(target, "utf8"));
       try {
         validator = await ajv.compileAsync(schema);
       } catch (error) {
@@ -91,19 +91,19 @@ async function listFiles(path) {
     return [path];
   }
   return (await readdir(path))
-    .filter((file) => extname(file) === '.json')
+    .filter((file) => extname(file) === ".json")
     .sort()
     .map((file) => join(path, file));
 }
 
 async function run() {
-  console.log('🧪 Checking documents against their declared schemas...\n');
+  console.log("🧪 Checking documents against their declared schemas...\n");
   let passed = 0;
   let failed = 0;
   let skipped = 0;
 
   for (const file of (await Promise.all(paths.map(listFiles))).flat()) {
-    const data = JSON.parse(await readFile(file, 'utf8'));
+    const data = JSON.parse(await readFile(file, "utf8"));
     const urls = (data.attributes?.zarr_conventions ?? [])
       .map((convention) => convention.schema_url)
       .filter(Boolean);
@@ -112,22 +112,22 @@ async function run() {
       process.stdout.write(`  ${file} against ${url}... `);
       const validator = await getValidator(url);
       if (validator === null) {
-        console.log('⚠️  SKIPPED (schema not available)');
+        console.log("⚠️  SKIPPED (schema not available)");
         skipped++;
       } else if (validator(data)) {
-        console.log('✅ PASSED');
+        console.log("✅ PASSED");
         passed++;
       } else {
-        console.log('❌ FAILED');
+        console.log("❌ FAILED");
         console.log(JSON.stringify(validator.errors, null, 2));
         failed++;
       }
     }
   }
 
-  console.log(`\n${'='.repeat(50)}`);
+  console.log(`\n${"=".repeat(50)}`);
   console.log(`Passed: ${passed} | Failed: ${failed} | Skipped: ${skipped}`);
-  console.log('='.repeat(50));
+  console.log("=".repeat(50));
 
   if (failed > 0) {
     process.exit(1);
