@@ -2,9 +2,9 @@
 
 - **UUID**: d35379db-88df-4056-af3a-620245f8e347
 - **Name**: multiscales
-- **Schema URL**: "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json"
-- **Spec URL**: "https://github.com/zarr-conventions/multiscales/blob/v0.1/README.md"
-- **Extension Maturity Classification**: Pilot
+- **Schema URL**: "https://zarr-conventions.github.io/multiscales/v1.0/schema.json"
+- **Spec URL**: "https://zarr-conventions.github.io/multiscales/v1.0/"
+- **Extension Maturity Classification**: Candidate
 - **Owner**: @emmanuelmathot, @maxrjones, @d-v-b
 
 
@@ -49,8 +49,8 @@ The convention must be registered in `zarr_conventions`:
 {
   "zarr_conventions": [
     {
-      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json",
-      "spec_url": "https://github.com/zarr-conventions/multiscales/blob/v0.1/README.md",
+      "schema_url": "https://zarr-conventions.github.io/multiscales/v1.0/schema.json",
+      "spec_url": "https://zarr-conventions.github.io/multiscales/v1.0/",
       "uuid": "d35379db-88df-4056-af3a-620245f8e347",
       "name": "multiscales",
       "description": "Multiscale layout of zarr datasets"
@@ -345,22 +345,22 @@ For geospatial data, combine with `proj:*` attributes from the [`proj` conventio
   "attributes": {
     "zarr_conventions": [
       {
-        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json",
-        "spec_url": "https://github.com/zarr-conventions/multiscales/blob/v0.1/README.md",
+        "schema_url": "https://zarr-conventions.github.io/multiscales/v1.0/schema.json",
+        "spec_url": "https://zarr-conventions.github.io/multiscales/v1.0/",
         "uuid": "d35379db-88df-4056-af3a-620245f8e347",
         "name": "multiscales",
         "description": "Multiscale layout of zarr datasets"
       },
       {
-        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/proj/refs/tags/v0.1/schema.json",
-        "spec_url": "https://github.com/zarr-conventions/proj/blob/v0.1/README.md",
+        "schema_url": "https://zarr-conventions.github.io/proj/v1.0/schema.json",
+        "spec_url": "https://zarr-conventions.github.io/proj/v1.0/",
         "uuid": "f17cb550-5864-4468-aeb7-f3180cfb622f",
         "name": "proj",
         "description": "Coordinate reference system information for geospatial data"
       },
       {
-        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v0.1/schema.json",
-        "spec_url": "https://github.com/zarr-conventions/spatial/blob/v0.1/README.md",
+        "schema_url": "https://zarr-conventions.github.io/spatial/v1.0/schema.json",
+        "spec_url": "https://zarr-conventions.github.io/spatial/v1.0/",
         "uuid": "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
         "name": "spatial",
         "description": "Spatial coordinate information"
