@@ -1,0 +1,28 @@
+name: pages
+
+# Publishes each release tag to GitHub Pages and checks that what is
+# published equals the tags. The work is done by the reusable workflow in
+# https://github.com/zarr-conventions/github-workflows; its README describes it.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v[1-9]*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish (for example v1.0)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    permissions:
+      contents: write # the publish job pushes to the gh-pages branch
+      pages: read # the publish job asks whether GitHub Pages is enabled
+    uses: zarr-conventions/github-workflows/.github/workflows/pages.yml@main
+    with:
+      tag: ${{ inputs.tag }}
