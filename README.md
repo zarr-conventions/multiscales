@@ -195,7 +195,7 @@ multiscales/
 
 ### Transform Object
 
-The `transform` object provides a flexible mechanism to describe **relative** coordinate transformations between resolution levels. This object contains parameters that describe how to transform coordinates from a source level to the current level.
+The `transform` object provides a flexible mechanism to describe **relative** coordinate transformations between resolution levels. This object contains parameters that describe how to transform array positions from the current level to the source level (`derived_from`).
 
 #### Relative Transformations (inside `transform` object)
 
@@ -203,8 +203,8 @@ For general-purpose transformations, the `transform` object MAY contain:
 
 |                   | Type       | Description                                                                                                                           | Required |
 | ----------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| **scale**         | `number[]` | Array of scale factors per axis describing the coordinate transformation from the source level (`derived_from`) to this level        | No       |
-| **translation**   | `number[]` | Array of translation offsets per axis in the coordinate space                                                                         | No       |
+| **scale**         | `number[]` | Array of scale factors per axis describing the coordinate transformation from this level to the source level (`derived_from`)        | No       |
+| **translation**   | `number[]` | Array of translation offsets per axis, added after the scaling, in the array positions of the source level (`derived_from`)           | No       |
 
 **Example:**
 
@@ -260,7 +260,7 @@ When `scale` and `translation` are used within the `transform` object:
   - Scale > 1.0: The current level has a lower resolution (e.g., scale of 2.0 means position [10, 20] in the current level corresponds to position [20, 40] in the source level)
   - Scale = 1.0: No scaling (same resolution)
   - Scale < 1.0: The current level has a higher resolution (e.g., scale of 0.5 means position [10, 20] in the current level corresponds to position [5, 10] in the source level)
-- **Translation** is the offset added after the scaling, in the array positions of the source level. Its value depends on the point of a cell that a position refers to. For a 2× average, it is `[0.5, 0.5]` when positions refer to cell centers (see [array-based-pyramid.json](examples/array-based-pyramid.json)) and `[0.0, 0.0]` when positions refer to cell corners, as with the `"pixel"` registration of the `spatial` convention (see [geospatial-pyramid.json](examples/geospatial-pyramid.json))
+- **Translation** is the offset added after the scaling, in the array positions of the source level. Its value depends on the point of a cell that a position refers to. For a 2× average, it is `[0.5, 0.5]` when positions refer to cell centers (see [array-based-pyramid.json](examples/array-based-pyramid.json)) and `[0.0, 0.0]` when positions refer to cell corners, as with the `"pixel"` registration of the `spatial` convention (see [geospatial-pyramid.json](examples/geospatial-pyramid.json)).
 
 These transformations allow clients to map coordinates between levels and determine spatial extents without needing to understand the specific resampling algorithm.
 
